@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { QRCodeSVG } from 'qrcode.react'
 import {
   ACTIVE_AFTER_MS,
   OLD_AFTER_MS,
@@ -34,6 +36,9 @@ export default function OrderCard({ order, status, now, user, busy, onReserve, o
   const badge = BADGE[status]
   const isStudent = user.role === 'student'
   const mine = isStudent && order.reserved_by === user.studentId
+  const [showQr, setShowQr] = useState(false)
+  // Same payload shape the pickup-scanner expects.
+  const qrValue = JSON.stringify({ order_id: order.order_id, student_id: user.studentId })
 
   return (
     <li className={`card ${status.toLowerCase()}`}>
@@ -50,6 +55,24 @@ export default function OrderCard({ order, status, now, user, busy, onReserve, o
         <button className="primary card-action" disabled={busy} onClick={() => onReserve(order)}>
           {busy ? 'Reserving…' : 'Reserve'}
         </button>
+      )}
+      {mine && status === STATUS.RESERVED && (
+        <>
+          <button
+            type="button"
+            className="secondary card-action"
+            aria-expanded={showQr}
+            onClick={() => setShowQr((v) => !v)}
+          >
+            {showQr ? 'Hide pickup QR code' : 'Show pickup QR code'}
+          </button>
+          {showQr && (
+            <div className="qr-panel">
+              <QRCodeSVG value={qrValue} size={176} marginSize={2} level="M" title={`Pickup code for ${order.item}`} />
+              <p className="muted">Show this to the scanner at pickup.</p>
+            </div>
+          )}
+        </>
       )}
       {mine && status === STATUS.RESERVED && (
         <button className="primary card-action" disabled={busy} onClick={() => onPickUp(order)}>

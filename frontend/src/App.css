@@ -261,6 +261,25 @@ button.nav-item:hover { color: #fff; background: rgba(0, 0, 0, 0.1); }
 .card h3 { font-size: 1.25rem; }
 .detail { margin-top: 10px; font-weight: 600; color: var(--navy); }
 .card-action { margin-top: 14px; width: 100%; }
+.card .secondary {
+  padding: 10px 16px;
+  border: 1px solid var(--border, #d6d6d6);
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.qr-panel {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.qr-panel svg { background: #fff; border-radius: 8px; border: 1px solid var(--border, #d6d6d6); }
+.qr-panel .muted { font-size: 0.82rem; margin: 0; }
 .meta { margin-top: 4px; font-size: 0.82rem; color: var(--muted); }
 
 .badge {
