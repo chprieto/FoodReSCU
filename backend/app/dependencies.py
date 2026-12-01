@@ -23,6 +23,11 @@ for item in ("Soup", "Rice"):
         Order(item=item, status=Status.UPCOMING, time_made=datetime.now() - timedelta(minutes=30))
     )
 
+# Test order to make sure auto sorting works
+system.upcoming_list.add_order(
+    Order(item="Test Order", status=Status.UPCOMING, time_made=datetime.now() - timedelta(minutes=58))
+)
+
 order = Order(item="Burger", status=Status.ACTIVE)
 system.active_list.add_order(order)
 system.reserve_order(order, student)

@@ -15,6 +15,12 @@ class Status(str, Enum):
 ACTIVE_TIME = timedelta(hours = 1)
 OLD_TIME = timedelta(hours = 3)
 
+
+def serialize_local_time(value: datetime | None) -> str | None:
+    """Attach the server's UTC offset when serializing naive timestamps to JSON."""
+    return value.astimezone().isoformat() if value else None
+
+
 class Order(BaseModel):
     item: str
     time_made: datetime = Field(default_factory=datetime.now)
@@ -27,7 +33,7 @@ class Order(BaseModel):
     # server's UTC offset so browsers in any timezone compute the correct age.
     @field_serializer("time_made", "time_reserved", when_used="json")
     def _serialize_time(self, value: datetime | None):
-        return value.astimezone().isoformat() if value else None
+        return serialize_local_time(value)
 
     def get_time_active(self):
         return datetime.now() - self.time_made
