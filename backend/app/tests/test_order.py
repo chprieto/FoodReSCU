@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 import unittest
@@ -9,6 +10,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 from pydantic import ValidationError
 
 from order import ACTIVE_TIME, OLD_TIME, Order, OrderList, Status
+from schemas.order import OrderResponse
 
 
 class TestOrder(unittest.TestCase):
@@ -123,6 +125,14 @@ class TestOrder(unittest.TestCase):
     def test_invalid_bad_status_value(self):
         with self.assertRaises(ValidationError):
             Order(item="Soup", status="COOKED")
+
+    def test_order_response_json_includes_timezone_offset(self):
+        order = Order(item="Soup", status=Status.ACTIVE)
+        order.reserve("STU001")
+        payload = json.loads(OrderResponse.model_validate(order).model_dump_json())
+
+        self.assertIsNotNone(datetime.fromisoformat(payload["time_made"]).tzinfo)
+        self.assertIsNotNone(datetime.fromisoformat(payload["time_reserved"]).tzinfo)
 
 
 class TestOrderList(unittest.TestCase):

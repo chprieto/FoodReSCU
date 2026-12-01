@@ -1,8 +1,8 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_serializer
 from datetime import datetime
 import uuid
 from typing import List, Optional
-from order import Status
+from order import Status, serialize_local_time
 
 
 # -------------------------------------------------------------
@@ -53,6 +53,10 @@ class OrderResponse(BaseModel):
     time_made: datetime
     time_reserved: Optional[datetime] = None
     reserved_by: Optional[str] = None
+
+    @field_serializer("time_made", "time_reserved", when_used="json")
+    def _serialize_time(self, value: datetime | None):
+        return serialize_local_time(value)
 
     class Config:
         from_attributes = True
